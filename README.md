@@ -33,3 +33,10 @@ python3 isoforms.py
 cd /CSE559-Project2-Group4/source/
 python3 knn.py
 ```
+
+### Dependencies
+| Dependency | Reason |
+| --- | --- |
+| pandas | Needed to read/create datasets that were given as csv and excel files. |
+| numpy | Used for performing calculations on the data. |
+| blosum | Used for getting scores from BLOSUM62 matrix. |
