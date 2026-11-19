@@ -1,0 +1,18 @@
+Group type,Group,Proteins,With catalytic/docking window,With recognition window,With both windows,With neither,Recognition literature-supported,% catalytic/docking,% recognition
+All,All proteins,679,568,338,265,38,9,83.7,49.8
+Role,receptor,293,203,202,135,23,7,69.3,68.9
+Receptor family,APC/C,2,0,2,0,0,0,0.0,100.0
+Receptor family,CRL1,72,64,37,33,4,3,88.9,51.4
+Receptor family,CRL1; CRL4,1,1,1,1,0,0,100.0,100.0
+Receptor family,CRL2,17,1,12,1,5,1,5.9,70.6
+Receptor family,CRL2; CRL3,1,0,0,0,1,0,0.0,0.0
+Receptor family,CRL2; CRL5,16,4,13,4,3,0,25.0,81.2
+Receptor family,CRL3,97,97,66,66,0,2,100.0,68.0
+Receptor family,CRL4,48,1,41,1,7,1,2.1,85.4
+Receptor family,CRL5,39,35,30,29,3,0,89.7,76.9
+Role,non-receptor,386,365,136,130,15,2,94.6,35.2
+Non-receptor class,Atypical,14,6,3,3,8,0,42.9,21.4
+Non-receptor class,Degenerate RING,30,26,6,4,2,0,86.7,20.0
+Non-receptor class,HECT,27,27,22,22,0,1,100.0,81.5
+Non-receptor class,RBR,14,14,2,2,0,0,100.0,14.3
+Non-receptor class,RING,301,292,103,99,5,1,97.0,34.2
