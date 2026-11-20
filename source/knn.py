@@ -210,7 +210,7 @@ if __name__ == "__main__":
     blosum62, alphabet_idx = modify_blosum()
     
     # Call knn function and save results to a file
-    knn_output = knn(5)
+    knn_output = knn(20)
     print()
     knn_rows = []
     for e3, k in knn_output.items():
@@ -221,7 +221,7 @@ if __name__ == "__main__":
                              "Neighbor Accession": neighbor,
                              "Similarity": i})
             rank += 1
-    pd.DataFrame(knn_rows).to_csv("../results/knn_results.csv", index=False)
+    pd.DataFrame(knn_rows).to_csv("../results/knn/knn_results.csv", index=False)
 
     print(knn_output)
     evaluate(knn_output)
