@@ -45,8 +45,8 @@ cd /CSE559-Project2-Group4/source/
 python3 isoforms.py
 ```
 
-**knn.py (In-Progress)**
-- Contains python program to calculate kNN using tables generated in e3table.py
+**knn.py**
+- Contains python program to calculate kNN using tables generated in e3table.py.
 ```bash
 cd /CSE559-Project2-Group4/source/
 python3 knn.py
