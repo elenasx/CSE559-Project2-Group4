@@ -1,0 +1,41 @@
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+KNN with k=5
+python3 knn.py
+**********🐑 Running KNN🐑 **********
+[230860/230860]
+..... (see in /results/knn/knn5_results.csv)
+Total Pairs found: 374
+Found Pairs / Total Pairs (k=5): 0.3181818181818182
+Matching Classes (k=5): 0.7754010695187166
+🐑 DONE🐑
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+KNN with k=10
+python3 knn.py
+**********🐑 Running KNN🐑 **********
+[230860/230860]
+..... (see in /results/knn/knn10_results.csv)
+Total Pairs found: 374
+Found Pairs / Total Pairs (k=10): 0.4144385026737968
+Matching Classes (k=10): 0.7665775401069519
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+KNN with k=20
+python3 knn.py
+**********🐑 Running KNN🐑 **********
+[230860/230860]
+..... (see in /results/knn/knn20_results.csv)
+Total Pairs found: 374
+Found Pairs / Total Pairs (k=20): 0.4893048128342246
+Matching Classes (k=20): 0.7382352941176471
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Out ot the total 679 E3 proteins, 374 of them were found to have a matching substrate.
+
+For the found pairs / total pairs, ~183 of the 374 of the top 20 neighbors shared at 
+least one substrate with them. So about half of the E3s with known substrates
+
+For the matching classes, with k=20, about ~74% of them share the same class.
+

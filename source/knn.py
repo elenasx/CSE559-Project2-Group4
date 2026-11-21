@@ -210,7 +210,7 @@ if __name__ == "__main__":
     blosum62, alphabet_idx = modify_blosum()
     
     # Call knn function and save results to a file
-    knn_output = knn(20)
+    knn_output = knn(10)
     print()
     knn_rows = []
     for e3, k in knn_output.items():
