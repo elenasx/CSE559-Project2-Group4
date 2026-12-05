@@ -117,17 +117,30 @@ def preprocess_pairs():
         - E3: 2nd column [1]
         - Substrate: 7th column [6]
         - PubMed ID: 14th [13]
+        UbiNet:
+        - SUB_AC [6]
+        - SUB_ORGANISM [12]
     """
     # Keep track of E3/Substrate pairs
     pairs = {}
     # File to search, what columns are e3, substrate, source, and pmid at.
-    def find_pairs(dataset, e3_col, sub_col, chain_col=None, record_col=None, pmid_col=None, default_source=None):
+    def find_pairs(dataset, e3_col, sub_col, sorg_col=None, org_human=None, chain_col=None, record_col=None, pmid_col=None, default_source=None):
         for i, row in dataset.iterrows():
+            # Get E3 and Substrates accessions.
             e3_ac = str(row[e3_col]).strip() if pd.notna(row[e3_col]) else ""
             sub_ac = str(row[sub_col]).strip() if pd.notna(row[sub_col]) else ""
+
+            # Check that the substrate is human
+            if(sorg_col is not None and org_human is not None):
+                if(pd.notna(row.iloc[sorg_col])):
+                    org = str(row.iloc[sorg_col]).strip()
+                else:
+                    org = ""
+                if(not org_human(org)):
+                    continue
             
             # If e3 accession is one of 679 and the substrate is not empty.
-            if(e3_ac in (e3_substrate_pairs["UniProt accession"].values) and sub_ac and sub_ac.lower() != "nan"):
+            if(e3_ac in (e3_substrate_pairs["UniProt accession"].values) and sub_ac and sub_ac.lower() != "nan" and sub_ac != "-"):
                 pair = (e3_ac, sub_ac)
                 if(pair not in pairs):
                     # define what the pair looks like
@@ -154,14 +167,14 @@ def preprocess_pairs():
                     if(str(row[pmid_col]).strip() and str(row[pmid_col]).strip().lower() != "nan"):
                         pairs[pair]["pmids"].add(str(row[pmid_col]).strip())
 
-    # Look through annotated records
-    find_pairs(ubibrowser_chain, e3_col=3, sub_col=4, chain_col=7, record_col=[8, 9], default_source="UbiBrowser")
+    # Look through annotated records (UbiBrowser)
+    find_pairs(ubibrowser_chain, e3_col=3, sub_col=4, sorg_col=2, org_human=lambda x: x.upper().endswith("_HUMAN"), chain_col=7, record_col=[8, 9], default_source="UbiBrowser")
 
-    # Look through substrate records
-    find_pairs(ubibrowser_substrate, e3_col=3, sub_col=4, record_col=[7, 8], default_source="UbiBrowser")
+    # Look through substrate records (UbiBrowser)
+    find_pairs(ubibrowser_substrate, e3_col=3, sub_col=4, sorg_col=2, org_human=lambda x: x.upper().endswith("_HUMAN"), record_col=[7, 8], default_source="UbiBrowser")
 
-    # Look through substrate archive
-    find_pairs(ubinet_substrate, e3_col=1, sub_col=6, pmid_col=13, default_source="UbiNet")
+    # Look through substrate archive (UbiNet)
+    find_pairs(ubinet_substrate, e3_col=1, sub_col=6, sorg_col=12, org_human=lambda x: x == "Homo sapiens (Human)", pmid_col=13, default_source="UbiNet")
 
     # Make final csv with all columns and entries
     rows = []
