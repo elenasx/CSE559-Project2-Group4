@@ -29,6 +29,14 @@
 - `window_coverage.csv/.png`: window coverage by receptor family / catalytic class (RQ4).
 - `jaccard_precision_at_k.csv`, `jaccard_case_studies.csv`, `jaccard_shuffle_null.png`: precision@k of domain-Jaccard neighbours vs. 1,000 substrate shuffles, and top-5 neighbours of case-study E3s.
 
+**Alignment Tables (`results/alignment/`)** (Haoming)
+- `{mode}_{region}_matrix.csv`: 679 x 679 alignment similarity, normalised by self-scores S(x,y) / sqrt(S(x,x) S(y,y)); mode = `local` (Smith-Waterman) or `global` (Needleman-Wunsch), region = `whole`, `catdock` or `recog`. BLOSUM62, gap open 11 / extend 1 (parasail). NA = no sequence for that region. `{mode}_{region}_raw.csv` holds the raw scores (diagonal = self-scores).
+- `paralog_pairs.csv`: whole-protein pairs with >= 30% identity and >= 30% coverage of the shorter protein; `Close paralog` = identity >= 40% over >= 50% of the shorter sequence. `identity_matrix.csv`: % identity of the best local alignment for every pair.
+- `alignment_precision_at_k.csv`: precision@k (k = 5, 10, 20) with 95% bootstrap interval, 1,000 degree-preserving permutations (null mean, 95% range, enrichment, empirical p) and class agreement, for every mode x region x protein set x robustness condition (`base`, `paralogs_masked`, `hubs_removed`, `both`; hubs = RBX1, RNF7, ANAPC11 + the 5 E3s with most pairs).
+- `alignment_whole_vs_window.csv`: whole vs. window on the same queries and candidates (paired bootstrap, Wilcoxon signed-rank, Holm correction).
+- `alignment_case_studies.csv`: top-5 neighbours of FBXW7, VHL, KEAP1, CRBN, MDM2, NEDD4 for each mode and region.
+- `alignment_precision_at_k.png`, `alignment_robustness.png`: figures for RQ1/RQ3.
+
 ### source Folder
 **e3table.py**
 - Contains python program to generate standard E3 table and E3-Substrate pair table.
@@ -70,6 +78,19 @@ python3 step5_window_coverage.py
 python3 step6_jaccard_check.py
 ```
 
+**alignment_config.py, alignment.py, paralogs.py, alignment_eval.py** (Haoming)
+- `alignment_config.py` keeps all alignment settings, seeds and k values in one place.
+- `alignment.py` computes the local and global alignment matrices for all three regions (~30 s on 4 cores; `--region`, `--mode`, `--workers` to run a subset).
+- `paralogs.py` computes % identity / coverage for every whole-protein pair and flags close paralogs.
+- `alignment_eval.py` runs precision@k, the permutation null, bootstrap intervals, whole-vs-window tests, robustness reruns and case studies (~1 min). Run the three in order:
+```bash
+cd /CSE559-Project2-Group4/source/
+pip install parasail scipy
+python3 alignment.py
+python3 paralogs.py
+python3 alignment_eval.py
+```
+
 ### Dependencies
 | Dependency | Reason |
 | --- | --- |
@@ -79,3 +100,5 @@ python3 step6_jaccard_check.py
 | requests | Used for InterPro API calls to download domain positions. |
 | matplotlib | Used for making figures. |
 | openpyxl | Needed by pandas to read the Excel roster. |
+| parasail | Fast SIMD Smith-Waterman / Needleman-Wunsch alignment (alignment module). |
+| scipy | Wilcoxon signed-rank tests in alignment_eval.py. |
