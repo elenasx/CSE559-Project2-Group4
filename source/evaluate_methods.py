@@ -259,7 +259,8 @@ if __name__ == "__main__":
         ax.set_title(f"{region} set (n = {int(sub['Queries'].iloc[0])} queries): filled = whole, open = window",
                      fontsize=10)
         ax.grid(axis="y", color="#E5E5E5")
-        ax.spines[["top", "right"]].set_visible(False)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
     axes[0].set_ylabel(f"Precision@{k0} (grey: 95% permutation null)")
     plt.tight_layout()
     plt.savefig(os.path.join(OUT_DIR, "fig_rq1_regions.png"), dpi=200)
@@ -280,7 +281,8 @@ if __name__ == "__main__":
         ax.set_xticks(x)
         ax.set_xticklabels([label[m].replace(" (", "\n(") for m in methods], fontsize=8)
         ax.grid(axis="y", color="#E5E5E5")
-        ax.spines[["top", "right"]].set_visible(False)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
         ax.legend(frameon=False, fontsize=8, markerscale=0.4, loc="upper right")
     fig.suptitle(f"Whole-protein neighbours, {int(sub['Queries'].iloc[0])} queries: substrate vs. class agreement")
     plt.tight_layout()
@@ -301,7 +303,8 @@ if __name__ == "__main__":
     ax.set_ylabel(f"Precision@{k0} (dash: null mean)")
     ax.set_title("Whole-protein precision under the robustness controls")
     ax.grid(axis="y", color="#E5E5E5")
-    ax.spines[["top", "right"]].set_visible(False)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     ax.legend(frameon=False, fontsize=8, ncol=4)
     plt.tight_layout()
     plt.savefig(os.path.join(OUT_DIR, "fig_rq3_robustness.png"), dpi=200)

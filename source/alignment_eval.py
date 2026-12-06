@@ -299,7 +299,8 @@ if __name__ == "__main__":
             ax.set_title(f"{mode} alignment, {'all E3s' if set_name == 'all' else set_name + ' set'}"
                          f" (n = {int(sub['Queries'].iloc[0])} queries)", fontsize=10)
             ax.grid(axis="y", color="#E5E5E5")
-            ax.spines[["top", "right"]].set_visible(False)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
             if(c == 0):
                 ax.set_ylabel("Precision@k")
             if(r == 1):
@@ -329,7 +330,8 @@ if __name__ == "__main__":
         ax.set_xticklabels([f"{s} set\n{r}" for s, r in labels], fontsize=8)
         ax.set_title(f"{mode} alignment, precision@{cfg.PRIMARY_K}")
         ax.grid(axis="y", color="#E5E5E5")
-        ax.spines[["top", "right"]].set_visible(False)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
     axes[0].set_ylabel(f"Precision@{cfg.PRIMARY_K}")
     axes[1].legend(frameon=False, fontsize=8)
     plt.tight_layout()

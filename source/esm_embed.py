@@ -36,7 +36,7 @@ def pick_device(name):
         return torch.device(name)
     if(torch.cuda.is_available()):
         return torch.device("cuda")
-    if(torch.backends.mps.is_available()):
+    if(getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available()):
         return torch.device("mps")
     return torch.device("cpu")
 

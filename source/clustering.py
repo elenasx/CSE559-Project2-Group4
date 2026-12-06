@@ -180,7 +180,8 @@ if __name__ == "__main__":
     ax.set_ylabel("Enrichment over permutation null")
     ax.set_title("Hierarchical clustering (silhouette-chosen) vs. kNN")
     ax.grid(axis="y", color="#E5E5E5")
-    ax.spines[["top", "right"]].set_visible(False)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     ax.legend(frameon=False, fontsize=8)
     plt.tight_layout()
     plt.savefig(os.path.join(OUT_DIR, "fig_clustering_vs_knn.png"), dpi=200)
