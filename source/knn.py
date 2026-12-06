@@ -160,11 +160,14 @@ def evaluate(knn_output):
     """
     e3_data = pd.read_csv(e3_table)
     e3_pairs = pd.read_csv(e3pair_table)
+    # Remove self-pairs in the e3_pairs
+    e3_pairs = e3_pairs[e3_pairs["E3 Uniprot Accession"].str.strip() != e3_pairs["Substrate UniProt Accession"].str.strip()]
 
     # counters for loop
     total_pairs = 0
     pairs_found = 0
     matching_class = 0
+    matching_pairs = 0
     k = 0
 
     for e3, knn in knn_output.items():
@@ -184,6 +187,7 @@ def evaluate(knn_output):
             # if it shares at least one substrate, set to true
             if(len(pairs & substrate) > 0):
                 found_pair = True
+                matching_pairs += 1
             # check if neighbor has same class
             neighbor_class = e3_data[e3_data["UniProt accession"] == substrates]["E3-ome class"].values[0]
             if(neighbor_class == e3_class):
@@ -191,17 +195,26 @@ def evaluate(knn_output):
         # Add to pairs found
         if(found_pair):
             pairs_found += 1
-    #
+    
+    # Calculate the results
     if(total_pairs > 0):
         pair_rate = pairs_found / total_pairs
         class_rate = matching_class / (total_pairs * k)
+        matching_pair_rate = matching_pairs / (total_pairs * k)
     else:
         pair_rate = 0.0
         class_rate = 0.0
+        matching_pair_rate = 0.0
+    
     # Print the results
-    print(f"Total Pairs found: {total_pairs}")
-    print(f"Found Pairs / Total Pairs (k={k}): {pair_rate}")
-    print(f"Matching Classes (k={k}): {class_rate}")
+    print("+" * 60)
+    print(f"{'+':<1}{'Results of kNN Evaluation':^58}{'+'}")
+    print("-" * 60)
+    print(f"{'Total Pairs found:':<36}{total_pairs:>24}")
+    print(f"{f'Found Pairs / Total Pairs (k={k}):':<36}{pair_rate:>24}")
+    print(f"{f'Matching Classes (k={k}):':<36}{class_rate:>24}")
+    print(f"{f'Matching Pairs (k={k}):':<36}{matching_pair_rate:>24}")
+    print("-" * 60)
 
 
 if __name__ == "__main__":

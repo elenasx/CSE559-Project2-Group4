@@ -52,6 +52,20 @@ cd /CSE559-Project2-Group4/source/
 python3 knn.py
 ```
 
+**knn_shuffle.py**
+- Contains python program to shuffle the kNN results. Results showed a permutation p-value of 0.0010 for each calculation, meaning that there is a real relationship in the data not due to any randomness or bias.
+```bash
+cd /CSE559-Project2-Group4/source/
+python3 knn_shuffle.py
+```
+
+**evaluate.py**
+- Contains python program to run evaluation on kNN results without rerunning entire kNN program. Give the name of the desired csv file (do not include path as it is already included in the code).
+```bash
+cd /CSE559-Project2-Group4/source/
+python3 evaluate.py knn20_results.csv
+```
+
 **step1_download_interpro.py - step6_jaccard_check.py**
 - Run in order from inside `source/`; step1 needs internet access. Requires `pandas`, `requests`, `matplotlib`, `openpyxl`.
 - step1: Downloads InterPro domain positions for every E3 accession (raw answers cached in `results/domains/interpro_cache/`, not uploaded).
