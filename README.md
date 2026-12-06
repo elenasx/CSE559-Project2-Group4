@@ -29,6 +29,24 @@
 - `window_coverage.csv/.png`: window coverage by receptor family / catalytic class (RQ4).
 - `jaccard_precision_at_k.csv`, `jaccard_case_studies.csv`, `jaccard_shuffle_null.png`: precision@k of domain-Jaccard neighbours vs. 1,000 substrate shuffles, and top-5 neighbours of case-study E3s.
 
+**Alignment Tables (`results/alignment/`)** (Haoming)
+- `{mode}_{region}_matrix.csv`: 679 x 679 alignment similarity, normalised by self-scores S(x,y) / sqrt(S(x,x) S(y,y)); mode = `local` (Smith-Waterman) or `global` (Needleman-Wunsch), region = `whole`, `catdock` or `recog`. BLOSUM62, gap open 11 / extend 1 (parasail). NA = no sequence for that region. `{mode}_{region}_raw.csv` holds the raw scores (diagonal = self-scores).
+- `paralog_pairs.csv`: whole-protein pairs with >= 30% identity and >= 30% coverage of the shorter protein; `Close paralog` = identity >= 40% over >= 50% of the shorter sequence. `identity_matrix.csv`: % identity of the best local alignment for every pair.
+- `alignment_precision_at_k.csv`: precision@k (k = 5, 10, 20) with 95% bootstrap interval, 1,000 degree-preserving permutations (null mean, 95% range, enrichment, empirical p) and class agreement, for every mode x region x protein set x robustness condition (`base`, `paralogs_masked`, `hubs_removed`, `both`; hubs = RBX1, RNF7, ANAPC11 + the 5 E3s with most pairs).
+- `alignment_whole_vs_window.csv`: whole vs. window on the same queries and candidates (paired bootstrap, Wilcoxon signed-rank, Holm correction).
+- `alignment_case_studies.csv`: top-5 neighbours of FBXW7, VHL, KEAP1, CRBN, MDM2, NEDD4 for each mode and region.
+- Figures for RQ1/RQ3 (`alignment_precision_at_k.png`, `alignment_robustness.png`) are not committed; `python3 alignment_eval.py` writes them here.
+
+**Embedding Tables (`results/embeddings/`)** (Haoming, taken over from Shivam)
+- `{model}_embeddings.npz`: mean-pooled last-layer embeddings for every E3 (`whole`, `catdock_alone`, `recog_alone`, `catdock_context`, `recog_context`); model = `esm2` (ESM-2 650M) or `esmc` (ESM C 600M). Computed on a Colab T4 GPU (~7 min for ESM-2, ~10 min for ESM C).
+- `{model}_{region}_matrix.csv`: 679 x 679 cosine similarity (window embedded alone); `{model}ctx_{region}_matrix.csv`: window pooled from the whole-protein embedding.
+
+**Evaluation of All Methods (`results/evaluation/`)** (Haoming)
+- `precision_at_k.csv`: precision@k (k = 5, 10, 20), 95% bootstrap interval, 1,000 degree-preserving permutations, class agreement and its chance level for every condition x protein set x method x region. Protein sets: `common` (whole protein, E3s every method can score; RQ2), `catdock`, `recog` (whole vs. window on the same E3s; RQ1).
+- `whole_vs_window.csv` (RQ1), `method_comparison.csv` (RQ2 and the extensions: ESM C vs. ESM-2, context vs. alone, global vs. local), `neighbour_overlap.csv`, `case_studies.csv`.
+- `clustering_summary.csv`, `cluster_assignments.csv`, `clustering_silhouette.csv`: hierarchical clustering (silhouette-chosen) vs. kNN.
+- Figures (`fig_rq1_regions.png`, `fig_rq2_methods.png`, `fig_rq3_robustness.png`, `fig_neighbour_overlap.png`, `fig_clustering_vs_knn.png`) are not committed; `python3 evaluate_methods.py` and `python3 clustering.py` write them here.
+
 ### source Folder
 **e3table.py**
 - Contains python program to generate standard E3 table and E3-Substrate pair table.
@@ -84,6 +102,39 @@ python3 step5_window_coverage.py
 python3 step6_jaccard_check.py
 ```
 
+**alignment_config.py, alignment.py, paralogs.py, alignment_eval.py** (Haoming)
+- `alignment_config.py` keeps all alignment settings, seeds and k values in one place.
+- `alignment.py` computes the local and global alignment matrices for all three regions (~30 s on 4 cores; `--region`, `--mode`, `--workers` to run a subset).
+- `paralogs.py` computes % identity / coverage for every whole-protein pair and flags close paralogs.
+- `alignment_eval.py` runs precision@k, the permutation null, bootstrap intervals, whole-vs-window tests, robustness reruns and case studies (~1 min). Run the three in order:
+```bash
+cd /CSE559-Project2-Group4/source/
+pip install parasail scipy
+python3 alignment.py
+python3 paralogs.py
+python3 alignment_eval.py
+```
+
+**embedding_config.py, esm_embed.py, esm_similarity.py** (Haoming, taken over from Shivam)
+- `esm_embed.py` embeds every E3 with ESM-2 650M or ESM C 600M (frozen, mean-pooled; sequences > 1,022 aa in overlapping chunks). It picks CUDA, Apple-silicon (MPS) or CPU automatically, saves a checkpoint every 25 proteins and resumes if interrupted. The first run downloads the weights (~2.5 GB).
+- `esm_similarity.py` turns the embeddings into cosine similarity matrices.
+```bash
+cd /CSE559-Project2-Group4/source/
+pip install torch transformers esm scikit-learn
+python3 esm_embed.py --model esm2
+python3 esm_embed.py --model esmc
+python3 esm_similarity.py
+```
+
+**evaluate_methods.py, clustering.py** (Haoming)
+- `evaluate_methods.py` evaluates every available method (alignment, ESM-2, ESM C, domain Jaccard) with the same queries, permutations, bootstrap and robustness conditions as `alignment_eval.py`, and makes the RQ1-RQ3 tables and figures (~1-3 min).
+- `clustering.py` compares average-linkage hierarchical clustering (number of clusters chosen by silhouette, 10 to n/5) with kNN, including a size-matched kNN (~5 min).
+```bash
+cd /CSE559-Project2-Group4/source/
+python3 evaluate_methods.py
+python3 clustering.py
+```
+
 ### Dependencies
 | Dependency | Reason |
 | --- | --- |
@@ -93,3 +144,8 @@ python3 step6_jaccard_check.py
 | requests | Used for InterPro API calls to download domain positions. |
 | matplotlib | Used for making figures. |
 | openpyxl | Needed by pandas to read the Excel roster. |
+| parasail | Fast SIMD Smith-Waterman / Needleman-Wunsch alignment (alignment module). |
+| scipy | Wilcoxon signed-rank tests in alignment_eval.py. |
+| torch, transformers | ESM-2 650M embeddings. |
+| esm | ESM C 600M embeddings (EvolutionaryScale). |
+| scikit-learn | Silhouette scores for the clustering extension. |
