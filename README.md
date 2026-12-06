@@ -38,7 +38,7 @@
 - `alignment_precision_at_k.png`, `alignment_robustness.png`: figures for RQ1/RQ3.
 
 **Embedding Tables (`results/embeddings/`)** (Haoming, taken over from Shivam)
-- `{model}_embeddings.npz`: mean-pooled last-layer embeddings for every E3 (`whole`, `catdock_alone`, `recog_alone`, `catdock_context`, `recog_context`); model = `esm2` (ESM-2 650M) or `esmc` (ESM C 600M). Not produced yet: needs a GPU or Apple-silicon Mac (see esm_embed.py below).
+- `{model}_embeddings.npz`: mean-pooled last-layer embeddings for every E3 (`whole`, `catdock_alone`, `recog_alone`, `catdock_context`, `recog_context`); model = `esm2` (ESM-2 650M) or `esmc` (ESM C 600M). Computed on a Colab T4 GPU (~7 min for ESM-2, ~10 min for ESM C).
 - `{model}_{region}_matrix.csv`: 679 x 679 cosine similarity (window embedded alone); `{model}ctx_{region}_matrix.csv`: window pooled from the whole-protein embedding.
 
 **Evaluation of All Methods (`results/evaluation/`)** (Haoming)
@@ -46,7 +46,6 @@
 - `whole_vs_window.csv` (RQ1), `method_comparison.csv` (RQ2 and the extensions: ESM C vs. ESM-2, context vs. alone, global vs. local), `neighbour_overlap.csv`, `case_studies.csv`.
 - `clustering_summary.csv`, `cluster_assignments.csv`, `clustering_silhouette.csv`: hierarchical clustering (silhouette-chosen) vs. kNN.
 - Figures: `fig_rq1_regions.png`, `fig_rq2_methods.png`, `fig_rq3_robustness.png`, `fig_neighbour_overlap.png`, `fig_clustering_vs_knn.png`.
-- The committed version covers alignment and domain Jaccard only; rerun `evaluate_methods.py` and `clustering.py` after the embeddings exist and ESM-2 / ESM C are added automatically.
 
 ### source Folder
 **e3table.py**
