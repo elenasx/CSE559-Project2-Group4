@@ -1,0 +1,4 @@
+# Figures are build outputs; regenerate them with the scripts in source/
+results/alignment/*.png
+results/evaluation/*.png
+__pycache__/

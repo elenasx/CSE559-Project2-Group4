@@ -35,7 +35,7 @@
 - `alignment_precision_at_k.csv`: precision@k (k = 5, 10, 20) with 95% bootstrap interval, 1,000 degree-preserving permutations (null mean, 95% range, enrichment, empirical p) and class agreement, for every mode x region x protein set x robustness condition (`base`, `paralogs_masked`, `hubs_removed`, `both`; hubs = RBX1, RNF7, ANAPC11 + the 5 E3s with most pairs).
 - `alignment_whole_vs_window.csv`: whole vs. window on the same queries and candidates (paired bootstrap, Wilcoxon signed-rank, Holm correction).
 - `alignment_case_studies.csv`: top-5 neighbours of FBXW7, VHL, KEAP1, CRBN, MDM2, NEDD4 for each mode and region.
-- `alignment_precision_at_k.png`, `alignment_robustness.png`: figures for RQ1/RQ3.
+- Figures for RQ1/RQ3 (`alignment_precision_at_k.png`, `alignment_robustness.png`) are not committed; `python3 alignment_eval.py` writes them here.
 
 **Embedding Tables (`results/embeddings/`)** (Haoming, taken over from Shivam)
 - `{model}_embeddings.npz`: mean-pooled last-layer embeddings for every E3 (`whole`, `catdock_alone`, `recog_alone`, `catdock_context`, `recog_context`); model = `esm2` (ESM-2 650M) or `esmc` (ESM C 600M). Computed on a Colab T4 GPU (~7 min for ESM-2, ~10 min for ESM C).
@@ -45,7 +45,7 @@
 - `precision_at_k.csv`: precision@k (k = 5, 10, 20), 95% bootstrap interval, 1,000 degree-preserving permutations, class agreement and its chance level for every condition x protein set x method x region. Protein sets: `common` (whole protein, E3s every method can score; RQ2), `catdock`, `recog` (whole vs. window on the same E3s; RQ1).
 - `whole_vs_window.csv` (RQ1), `method_comparison.csv` (RQ2 and the extensions: ESM C vs. ESM-2, context vs. alone, global vs. local), `neighbour_overlap.csv`, `case_studies.csv`.
 - `clustering_summary.csv`, `cluster_assignments.csv`, `clustering_silhouette.csv`: hierarchical clustering (silhouette-chosen) vs. kNN.
-- Figures: `fig_rq1_regions.png`, `fig_rq2_methods.png`, `fig_rq3_robustness.png`, `fig_neighbour_overlap.png`, `fig_clustering_vs_knn.png`.
+- Figures (`fig_rq1_regions.png`, `fig_rq2_methods.png`, `fig_rq3_robustness.png`, `fig_neighbour_overlap.png`, `fig_clustering_vs_knn.png`) are not committed; `python3 evaluate_methods.py` and `python3 clustering.py` write them here.
 
 ### source Folder
 **e3table.py**
