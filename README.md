@@ -37,6 +37,17 @@
 - `alignment_case_studies.csv`: top-5 neighbours of FBXW7, VHL, KEAP1, CRBN, MDM2, NEDD4 for each mode and region.
 - `alignment_precision_at_k.png`, `alignment_robustness.png`: figures for RQ1/RQ3.
 
+**Embedding Tables (`results/embeddings/`)** (Haoming, taken over from Shivam)
+- `{model}_embeddings.npz`: mean-pooled last-layer embeddings for every E3 (`whole`, `catdock_alone`, `recog_alone`, `catdock_context`, `recog_context`); model = `esm2` (ESM-2 650M) or `esmc` (ESM C 600M). Not produced yet: needs a GPU or Apple-silicon Mac (see esm_embed.py below).
+- `{model}_{region}_matrix.csv`: 679 x 679 cosine similarity (window embedded alone); `{model}ctx_{region}_matrix.csv`: window pooled from the whole-protein embedding.
+
+**Evaluation of All Methods (`results/evaluation/`)** (Haoming)
+- `precision_at_k.csv`: precision@k (k = 5, 10, 20), 95% bootstrap interval, 1,000 degree-preserving permutations, class agreement and its chance level for every condition x protein set x method x region. Protein sets: `common` (whole protein, E3s every method can score; RQ2), `catdock`, `recog` (whole vs. window on the same E3s; RQ1).
+- `whole_vs_window.csv` (RQ1), `method_comparison.csv` (RQ2 and the extensions: ESM C vs. ESM-2, context vs. alone, global vs. local), `neighbour_overlap.csv`, `case_studies.csv`.
+- `clustering_summary.csv`, `cluster_assignments.csv`, `clustering_silhouette.csv`: hierarchical clustering (silhouette-chosen) vs. kNN.
+- Figures: `fig_rq1_regions.png`, `fig_rq2_methods.png`, `fig_rq3_robustness.png`, `fig_neighbour_overlap.png`, `fig_clustering_vs_knn.png`.
+- The committed version covers alignment and domain Jaccard only; rerun `evaluate_methods.py` and `clustering.py` after the embeddings exist and ESM-2 / ESM C are added automatically.
+
 ### source Folder
 **e3table.py**
 - Contains python program to generate standard E3 table and E3-Substrate pair table.
@@ -91,6 +102,26 @@ python3 paralogs.py
 python3 alignment_eval.py
 ```
 
+**embedding_config.py, esm_embed.py, esm_similarity.py** (Haoming, taken over from Shivam)
+- `esm_embed.py` embeds every E3 with ESM-2 650M or ESM C 600M (frozen, mean-pooled; sequences > 1,022 aa in overlapping chunks). It picks CUDA, Apple-silicon (MPS) or CPU automatically, saves a checkpoint every 25 proteins and resumes if interrupted. The first run downloads the weights (~2.5 GB).
+- `esm_similarity.py` turns the embeddings into cosine similarity matrices.
+```bash
+cd /CSE559-Project2-Group4/source/
+pip install torch transformers esm scikit-learn
+python3 esm_embed.py --model esm2
+python3 esm_embed.py --model esmc
+python3 esm_similarity.py
+```
+
+**evaluate_methods.py, clustering.py** (Haoming)
+- `evaluate_methods.py` evaluates every available method (alignment, ESM-2, ESM C, domain Jaccard) with the same queries, permutations, bootstrap and robustness conditions as `alignment_eval.py`, and makes the RQ1-RQ3 tables and figures (~1-3 min).
+- `clustering.py` compares average-linkage hierarchical clustering (number of clusters chosen by silhouette, 10 to n/5) with kNN, including a size-matched kNN (~5 min).
+```bash
+cd /CSE559-Project2-Group4/source/
+python3 evaluate_methods.py
+python3 clustering.py
+```
+
 ### Dependencies
 | Dependency | Reason |
 | --- | --- |
@@ -102,3 +133,6 @@ python3 alignment_eval.py
 | openpyxl | Needed by pandas to read the Excel roster. |
 | parasail | Fast SIMD Smith-Waterman / Needleman-Wunsch alignment (alignment module). |
 | scipy | Wilcoxon signed-rank tests in alignment_eval.py. |
+| torch, transformers | ESM-2 650M embeddings. |
+| esm | ESM C 600M embeddings (EvolutionaryScale). |
+| scikit-learn | Silhouette scores for the clustering extension. |

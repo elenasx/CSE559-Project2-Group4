@@ -1,0 +1,4 @@
+,local,global,jaccard
+local,1.0000,0.4716,0.3243
+global,0.4716,1.0000,0.2637
+jaccard,0.3243,0.2637,1.0000
