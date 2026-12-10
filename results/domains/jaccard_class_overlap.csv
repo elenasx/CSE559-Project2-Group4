@@ -1,0 +1,4 @@
+Pair type,Pairs,Share with Jaccard > 0,Mean Jaccard
+Same family or class,55116,0.8519,0.199
+Different family or class,166995,0.0414,0.0081
+All pairs,222111,0.2425,0.0555
