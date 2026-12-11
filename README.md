@@ -84,7 +84,7 @@ cd /CSE559-Project2-Group4/source/
 python3 evaluate.py knn20_results.csv
 ```
 
-**step1_download_interpro.py - step6_jaccard_check.py**
+**step1_download_interpro.py - step7_class_overlap.py**
 - Run in order from inside `source/`; step1 needs internet access. Requires `pandas`, `requests`, `matplotlib`, `openpyxl`.
 - step1: Downloads InterPro domain positions for every E3 accession (raw answers cached in `results/domains/interpro_cache/`, not uploaded).
 - step2: Lists every InterPro Domain/Repeat type and suggests a role from its name (`domain_rules_draft.csv`). The reviewed copy is saved by hand as `domain_rules.csv`.
@@ -92,6 +92,7 @@ python3 evaluate.py knn20_results.csv
 - step4: Computes the whole-protein domain Jaccard matrices.
 - step5: Summarizes window coverage by receptor family / catalytic class.
 - step6: Precision@k (k = 5, 10, 20) of domain-Jaccard neighbours vs. 1,000 substrate shuffles (seed 2026), and case-study neighbours.
+- step7: Share of E3 pairs with at least one shared InterPro entry, within vs. between receptor families / catalytic classes (`jaccard_class_overlap.csv`; explains the class agreement of domain Jaccard).
 ```bash
 cd /CSE559-Project2-Group4/source/
 python3 step1_download_interpro.py
@@ -100,6 +101,7 @@ python3 step3_assign_windows.py
 python3 step4_domain_jaccard.py
 python3 step5_window_coverage.py
 python3 step6_jaccard_check.py
+python3 step7_class_overlap.py
 ```
 
 **alignment_config.py, alignment.py, paralogs.py, alignment_eval.py** (Haoming)
