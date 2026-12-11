@@ -3,6 +3,7 @@ import sys
 import pandas as pd
 import numpy as np
 import blosum as bl
+import matplotlib.pyplot as plt
 
 """
 While knn.py runs the evaluation, to avoid recalculting the kNN and to 
@@ -26,6 +27,37 @@ def get_knn(name):
         neighbors = list(zip(group["Neighbor Accession"].astype(str).str.strip(), group["Similarity"]))
         knn[e3] = neighbors
     return knn
+
+def plot(pair_rate, class_rate, matching_pair_rate, k):
+    """
+    Creates a bar chart of the the results from the evaluate function and saves
+    it to ../results/knn.
+    """
+    labels = [f"Hit Rate@{k}", f"Class Precision@{k}", f"Precision@{k}"]
+    rates = [pair_rate * 100, class_rate * 100, matching_pair_rate * 100]
+    colors = ["#ff004c", "#ffa200", "#91ff00"]
+
+    plt.figure(figsize=(8, 6))
+    bars = plt.bar(labels, rates, color=colors, width=0.5, edgecolor="black")
+
+    plt.title(f"Results of kNN Evaluation k={k} \n(Excluding Self-Pairs)", fontsize=16, fontweight="bold", pad=15)
+    plt.ylabel("Match Score %", fontsize=10, fontweight="bold")
+    plt.xlabel("Evaluation Type", fontsize=10, fontweight="bold")
+    plt.ylim(0, 105)
+    plt.grid(axis="y", linestyle="--", alpha=0.6)
+
+    plt.legend([bars[0]], ["Real"], loc="upper right", frameon=True)
+
+    for bar in bars:
+        h = bar.get_height()
+        plt.text(bar.get_x() + bar.get_width() / 2.0, h + 1.5, f"{h:.2f}%", ha="center", va="bottom", fontweight="bold")
+
+    # save to ../results/knn
+    path = "../results/knn/evaluate_knn.png"
+    plt.tight_layout()
+    plt.savefig(path, dpi=300)
+    plt.close()
+    
 
 def evaluate(knn_output):
     """
@@ -79,7 +111,10 @@ def evaluate(knn_output):
         pair_rate = 0.0
         class_rate = 0.0
         matching_pair_rate = 0.0
-    
+
+    # Plot the data on the graph and save it
+    plot(pair_rate, class_rate, matching_pair_rate, k)
+
     # Print the results
     print("+" * 60)
     print(f"{'+':<1}{'Results of kNN Evaluation':^58}{'+'}")

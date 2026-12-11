@@ -2,6 +2,7 @@ import os
 import pandas as pd
 import numpy as np
 import blosum as bl
+import matplotlib.pyplot as plt
 
 """
 KNN Shuffle
@@ -47,6 +48,55 @@ def get_e3():
     
     # Return the E3, substrate, and class.
     return e3, e3substrate, e3class
+
+def plot(real, shuffled, difs, k, n):
+    """
+    Creates a bar chart of the the results from the evaluate function and saves
+    it to ../results/knn.
+    """
+    labels = [f"Hit Rate@{k}", f"Class Precision@{k}", f"Precision@{k}"]
+    real_rates = [rate * 100 for rate in real]
+    shuffled_rates = [rate * 100 for rate in shuffled]
+    
+    real_colors = ["#ff004c", "#ffa200", "#91ff00"]
+    shuffled_colors = ["#5a001b", "#6e4600", "#345c00"]
+
+    x = np.arange(len(labels))
+    width = 0.35
+
+    plt.figure(figsize=(9, 6))
+    real_bars = plt.bar(x - width/2, real_rates, width, color=real_colors, edgecolor="black", linewidth=0.7)
+    shuffled_bars = plt.bar(x + width/2, shuffled_rates, width, color=shuffled_colors, edgecolor="white", hatch="//", linewidth=0.7)
+
+    plt.title(f"Results of Shuffled kNN Evaluation k={k} \n(Excluding Self-Pairs)", fontsize=16, fontweight="bold", pad=15)
+    plt.ylabel("Match Score %", fontsize=10, fontweight="bold")
+    plt.xlabel("Evaluation Type", fontsize=10, fontweight="bold")
+    plt.ylim(0, 105)
+    plt.grid(axis="y", linestyle="--", alpha=0.6)
+
+    plt.legend([real_bars[0], shuffled_bars[0]], ["Real", f"Shuffled Mean n={n}"], loc="upper right", frameon=True)
+
+    for bar in real_bars:
+        h = bar.get_height()
+        plt.text(bar.get_x() + bar.get_width() / 2.0, h + 1.5, f"{h:.2f}%", ha="center", va="bottom", fontweight="bold")
+
+    for bar in shuffled_bars:
+        h = bar.get_height()
+        plt.text(bar.get_x() + bar.get_width() / 2.0, h + 1.5, f"{h:.2f}%", ha="center", va="bottom", fontweight="bold")
+
+    for i, dif in enumerate(difs):
+        max_h = max(real_rates[i], shuffled_rates[i])
+        plt.text(x[i], max_h + 7.5, f"p={dif:.4f}", ha="center", va="bottom", fontsize=10, fontweight="bold")
+
+    # add labels
+    labels = [f"Hit Rate@{k}", f"Class Precision@{k}", f"Precision@{k}"]
+    plt.xticks(x, labels)
+    
+    # save to ../results/knn
+    path = "../results/knn/evaluate_shuffle.png"
+    plt.tight_layout()
+    plt.savefig(path, dpi=300)
+    plt.close()
 
 def evaluate(knn, e3substrate, e3class):
     # counters for loop
@@ -146,6 +196,12 @@ def shuffle(knn, e3, e3substrate, e3class, n=1000, k=20):
     pair_rate_dif = (np.sum(pair_rate_shuffle >= pair_rate) + 1) / (n + 1)
     class_rate_dif = (np.sum(class_rate_shuffle >= class_rate) + 1) / (n + 1)
     matching_pair_rate_dif = (np.sum(matching_pair_rate_shuffle >= matching_pair_rate) + 1) / (n + 1)
+
+    # Group the real and shuffled results and call the plot function to make a bar graph comparing the two.
+    real = [pair_rate, class_rate, matching_pair_rate]
+    shuffled = [pair_rate_mean, class_rate_mean, matching_pair_rate_mean]
+    difs = [pair_rate_dif, class_rate_dif, matching_pair_rate_dif]
+    plot(real, shuffled, difs, k, n)
 
     # Print the results
     print("\n")
